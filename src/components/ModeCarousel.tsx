@@ -131,7 +131,7 @@ function EloPreview({ active }: { active: boolean }) {
     const [value, setValue] = useState(1600);
     const [settled, setSettled] = useState(false);
 
-   
+
 
     useEffect(() => {
         if (!active) return;
@@ -208,6 +208,74 @@ function EloPreview({ active }: { active: boolean }) {
     );
 }
 
+function VersusPreview({ active }: { active: boolean }) {
+    const [pgn, setPgn] = useState(DEMO_GAMES[0]);
+    useEffect(() => {
+        setPgn(DEMO_GAMES[Math.floor(Math.random() * DEMO_GAMES.length)]);
+    }, []);
+
+    const sans = useMemo(() => {
+        const g = new Chess();
+        g.loadPgn(pgn);
+        return g.history();
+    }, [pgn]);
+
+    const [i, setI] = useState(0);
+
+    useEffect(() => {
+        if (!active) return;
+        const id = setInterval(() => {
+            setI((n) => (n >= sans.length ? 0 : n + 1));
+        }, 900);
+        return () => clearInterval(id);
+    }, [active, sans.length]);
+
+    const lastSan = i > 0 ? sans[i - 1] : null;
+    const moveNumber = Math.ceil(i / 2);
+
+    return (
+        <div className="pointer-events-none relative w-[200px] sm:w-[260px] md:w-[340px] lg:w-[400px]">
+            <div
+                className="grid aspect-square w-full grid-cols-8 grid-rows-8 overflow-hidden rounded"
+                style={{ boxShadow: '0 10px 30px rgba(0,0,0,0.35)', opacity: 0.18 }}
+            >
+                {Array.from({ length: 64 }, (_, n) => (
+                    <div
+                        key={n}
+                        style={{
+                            backgroundColor:
+                                (Math.floor(n / 8) + n) % 2 === 0
+                                    ? 'var(--color-parchment)'
+                                    : 'var(--color-slate)',
+                        }}
+                    />
+                ))}
+            </div>
+
+            <div className="absolute inset-0 flex items-center justify-center">
+                <div className="flex flex-col items-center gap-1">
+                    <p className="font-mono text-[10px] uppercase tracking-wide text-muted">
+                        {i % 2 === 1 ? 'You play' : 'Engine plays'}
+                    </p>
+                    <p className="font-mono text-2xl font-semibold text-brass sm:text-3xl">
+                        {lastSan ? (
+                            <>
+                                <span className="text-muted">
+                                    {moveNumber}
+                                    {i % 2 === 1 ? '.' : '…'}
+                                </span>{' '}
+                                {lastSan}
+                            </>
+                        ) : (
+                            '—'
+                        )}
+                    </p>
+                </div>
+            </div>
+        </div>
+    );
+}
+
 const MODES = [
     {
         name: 'Memorize Position',
@@ -223,6 +291,11 @@ const MODES = [
         name: 'Guess the Elo',
         blurb: 'Watch a real game and guess how strong the players are.',
         href: '/elo',
+    },
+    {
+        name: 'Versus Engine',
+        blurb: 'Play Stockfish on the board, or entirely in your head.',
+        href: '/versus/setup',
     },
 ];
 
@@ -266,7 +339,9 @@ export default function ModeCarousel() {
                         ? <MemorizePreview active={isActive(n)} />
                         : modeIdx === 1
                             ? <RecallPreview active={isActive(n)} />
-                            : <EloPreview active={isActive(n)} />}
+                            : modeIdx === 2
+                                ? <EloPreview active={isActive(n)} />
+                                : <VersusPreview active={isActive(n)} />}
                     <div className="text-center">
                         <p className="font-display text-2xl font-semibold text-parchment sm:text-3xl lg:text-4xl">{m.name}</p>
                         <p className="mt-1.5 font-body text-sm text-muted sm:text-base">{m.blurb}</p>

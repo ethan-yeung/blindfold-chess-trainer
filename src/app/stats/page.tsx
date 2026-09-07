@@ -5,10 +5,10 @@ import Link from 'next/link';
 import StatsBoard from '../../components/StatsBoard';
 import RecallStats from '../../components/RecallStats';
 import EloStats from '../../components/EloStats';
+import VersusStatsPanel from '@/components/VersusStats';
 
 export default function StatsPage() {
-    const [view, setView] = useState<'reconstruction' | 'recall' | 'elo'>('reconstruction');
-
+    const [view, setView] = useState<'reconstruction' | 'recall' | 'elo' | 'versus'>('reconstruction');
     return (
         <main className="mx-auto max-w-4xl px-6 py-12">
             <Link
@@ -55,10 +55,17 @@ export default function StatsPage() {
                 >
                     Guess the Elo
                 </button>
+                <button
+                    onClick={() => setView('versus')}
+                    className={`rounded-md px-4 py-2 font-mono text-sm transition ${view === 'versus' ? 'bg-brass text-navy' : 'text-muted hover:text-parchment'
+                        }`}
+                >
+                    Versus
+                </button>
             </div>
 
             <div className="animate-rise mt-6" style={{ animationDelay: '150ms' }}>
-                {view === 'reconstruction' ? <StatsBoard /> : view === 'recall' ? <RecallStats /> : <EloStats />}
+                {view === 'reconstruction' ? <StatsBoard /> : view === 'recall' ? <RecallStats /> : view === 'elo' ? <EloStats /> : <VersusStatsPanel />}
             </div>
         </main>
     );
